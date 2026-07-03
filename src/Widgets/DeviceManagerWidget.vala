@@ -78,6 +78,8 @@ public class Sound.Widgets.DeviceManagerWidget : Gtk.Box {
             update_preferred_devices (device);
         });
 
+        device_item.notify["visible"].connect (update_showable);
+
         device.removed.connect (() => {
             device_list.remove (device_item);
             device_list.show_all ();
@@ -128,7 +130,14 @@ public class Sound.Widgets.DeviceManagerWidget : Gtk.Box {
     }
 
     private void update_showable () {
-        devices_revealer.reveal_child = device_list.get_row_at_index (1) != null;
+        var has_visible_device = false;
+        device_list.foreach ((widget) => {
+            if (widget.visible) {
+                has_visible_device = true;
+            }
+        });
+
+        devices_revealer.reveal_child = has_visible_device;
     }
 
     private void default_output_changed () {

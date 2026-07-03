@@ -78,4 +78,57 @@ public class Sound.Device : GLib.Object {
 
         return null;
     }
+
+    public bool is_bluetooth_audio () {
+        var device_id = id.down ();
+        return device_id.contains ("bluez") ||
+            (icon_name != null && icon_name.contains ("bluetooth")) ||
+            has_bluetooth_profile ();
+    }
+
+    public bool is_low_quality_call_profile () {
+        if (!is_bluetooth_audio () || card_active_profile_name == null) {
+            return false;
+        }
+
+        var profile = card_active_profile_name.down ();
+        return profile.contains ("headset") ||
+            profile.contains ("handsfree") ||
+            profile.contains ("hsp") ||
+            profile.contains ("hfp");
+    }
+
+    public string? get_profile_summary () {
+        if (!is_bluetooth_audio ()) {
+            return null;
+        }
+
+        if (is_low_quality_call_profile ()) {
+            return _("Call mode: microphone on, lower audio quality");
+        }
+
+        if (card_active_profile_name != null) {
+            var profile = card_active_profile_name.down ();
+            if (profile.contains ("a2dp")) {
+                return _("High quality Bluetooth audio");
+            }
+        }
+
+        return _("Bluetooth audio");
+    }
+
+    private bool has_bluetooth_profile () {
+        foreach (var profile in profiles) {
+            var lowered = profile.down ();
+            if (lowered.contains ("a2dp") ||
+                lowered.contains ("headset") ||
+                lowered.contains ("handsfree") ||
+                lowered.contains ("hsp") ||
+                lowered.contains ("hfp")) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

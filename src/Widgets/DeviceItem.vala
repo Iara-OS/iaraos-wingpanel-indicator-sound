@@ -13,6 +13,7 @@ public class Sound.Widgets.DeviceItem : Gtk.ListBoxRow {
 
     private bool is_priority;
     private Gtk.RadioButton radio_button;
+    private Gtk.Label profile_label;
 
     public DeviceItem (Device device, Gtk.ListBoxRow? row) {
         Object (device: device, row: row);
@@ -33,8 +34,24 @@ public class Sound.Widgets.DeviceItem : Gtk.ListBoxRow {
             use_fallback = true
         };
 
+        profile_label = new Gtk.Label (null) {
+            halign = START,
+            hexpand = true,
+            ellipsize = END,
+            no_show_all = true,
+            xalign = 0
+        };
+        profile_label.get_style_context ().add_class (Gtk.STYLE_CLASS_DIM_LABEL);
+        profile_label.get_style_context ().add_class (Granite.STYLE_CLASS_SMALL_LABEL);
+
+        var label_box = new Gtk.Box (VERTICAL, 0) {
+            hexpand = true
+        };
+        label_box.add (label);
+        label_box.add (profile_label);
+
         var box = new Gtk.Box (HORIZONTAL, 6);
-        box.add (label);
+        box.add (label_box);
         box.add (image);
 
         radio_button = new Gtk.RadioButton (null) {
@@ -62,7 +79,12 @@ public class Sound.Widgets.DeviceItem : Gtk.ListBoxRow {
             update_visible (radio_button.active);
         });
 
+        device.notify["card-active-profile-name"].connect (update_profile_label);
+        device.notify["icon-name"].connect (update_profile_label);
+        device.notify["profiles"].connect (update_profile_label);
+
         is_priority = device.is_priority;
+        update_profile_label ();
         update_visible (device.is_default);
     }
 
@@ -74,5 +96,16 @@ public class Sound.Widgets.DeviceItem : Gtk.ListBoxRow {
 
     private void update_visible (bool is_default) {
         visible = is_priority || is_default;
+    }
+
+    private void update_profile_label () {
+        var profile_summary = device.get_profile_summary ();
+        if (profile_summary == null) {
+            profile_label.visible = false;
+            return;
+        }
+
+        profile_label.label = profile_summary;
+        profile_label.visible = true;
     }
 }
