@@ -102,10 +102,21 @@ public class Sound.Widgets.DeviceItem : Gtk.ListBoxRow {
         var profile_summary = device.get_profile_summary ();
         if (profile_summary == null) {
             profile_label.visible = false;
+            tooltip_text = device.display_name;
+            radio_button.tooltip_text = device.display_name;
+            profile_label.tooltip_text = null;
             return;
         }
 
         profile_label.label = profile_summary;
         profile_label.visible = true;
+
+        var summary_tooltip = "%s\n%s".printf (
+            Markup.escape_text (device.display_name),
+            Granite.TOOLTIP_SECONDARY_TEXT_MARKUP.printf (Markup.escape_text (profile_summary))
+        );
+        tooltip_markup = summary_tooltip;
+        radio_button.tooltip_markup = summary_tooltip;
+        profile_label.tooltip_markup = summary_tooltip;
     }
 }
