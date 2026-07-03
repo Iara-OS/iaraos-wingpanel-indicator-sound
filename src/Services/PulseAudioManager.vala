@@ -149,17 +149,39 @@ public class Sound.PulseAudioManager : GLib.Object {
         yield;
     }
 
-    // TODO make more robust. Add timeout? Prevent multiple connects?
     private async void wait_for_update (Device device, string prop_name) {
         debug ("wait_for_update: %s:%s", device.id, prop_name);
+        bool completed = false;
         ulong handler_id = 0;
+        uint timeout_id = 0;
+
         handler_id = device.notify[prop_name].connect ((s, p) => {
+            if (completed) {
+                return;
+            }
+
             string prop_value;
             device.get (prop_name, out prop_value);
             if (prop_value != null) {
+                completed = true;
                 device.disconnect (handler_id);
+                if (timeout_id != 0) {
+                    GLib.Source.remove (timeout_id);
+                }
                 wait_for_update.callback ();
             }
+        });
+
+        timeout_id = GLib.Timeout.add_seconds (10, () => {
+            if (completed) {
+                return GLib.Source.REMOVE;
+            }
+
+            warning ("timed out waiting for %s:%s", device.id, prop_name);
+            completed = true;
+            device.disconnect (handler_id);
+            wait_for_update.callback ();
+            return GLib.Source.REMOVE;
         });
 
         yield;
