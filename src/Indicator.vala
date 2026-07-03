@@ -370,6 +370,29 @@ public class Sound.Indicator : Wingpanel.Indicator {
         }
     }
 
+    private Gtk.Widget make_microphone_activity_row () {
+        var icon = new Gtk.Image.from_icon_name ("audio-input-microphone-symbolic", MENU) {
+            margin_start = 12
+        };
+
+        var label = new Gtk.Label (_("Microphone in use")) {
+            halign = START,
+            hexpand = true,
+            margin_end = 12,
+            xalign = 0
+        };
+        label.get_style_context ().add_class (Gtk.STYLE_CLASS_DIM_LABEL);
+        label.get_style_context ().add_class (Granite.STYLE_CLASS_SMALL_LABEL);
+
+        var box = new Gtk.Box (HORIZONTAL, 6) {
+            margin_top = 6
+        };
+        box.add (icon);
+        box.add (label);
+
+        return box;
+    }
+
     public override Gtk.Widget get_display_widget () {
         return display_widget;
     }
@@ -393,6 +416,7 @@ public class Sound.Indicator : Wingpanel.Indicator {
             };
 
             var input_controls_box = new Gtk.Box (VERTICAL, 0);
+            input_controls_box.add (make_microphone_activity_row ());
             input_controls_box.add (mic_scale);
             input_controls_box.add (input_device_manager);
             input_controls_box.add (new Gtk.Separator (HORIZONTAL));
